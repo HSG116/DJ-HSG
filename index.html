@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HSG DJ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for a more premium feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0c1425; /* Dark blue */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6; /* blue-500 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #60a5fa; /* blue-400 */
+        }
+
+        /* Animated starry background */
+        @keyframes move-stars {
+            from { background-position: 0 0; }
+            to { background-position: -10000px 5000px; }
+        }
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: transparent url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAADsQAAA7EAZUrDhsAAAAHdElNRQfiCh4LDAV9v3KAAAAAdklEQVRIx2NgGAWjYBSMglEwCkYBGUBs9+zZ8wEcffz48eM/wL+/sLCQgIMAowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjgGAAAPh9AN2QW85ZAAAAAElFTSuQmCC') repeat top center;
+            z-index: -1;
+            animation: move-stars 200s linear infinite;
+        }
+
+        /* Custom glow effect */
+        .glow {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Pulse animation for active elements */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8); }
+        }
+        .pulse-active {
+            animation: pulse-glow 2s infinite;
+        }
+
+        /* Improved responsive design */
+        @media (max-width: 768px) {
+            .mobile-stack {
+                flex-direction: column;
+            }
+            .mobile-full {
+                width: 100%;
+            }
+            .mobile-padding {
+                padding: 1rem;
+            }
+            .mobile-text-center {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body class="bg-black antialiased text-gray-200">
+    <div class="stars"></div>
+    
+    <div class="min-h-screen bg-gradient-to-br from-[#000428] via-black to-[#004e92] flex flex-col items-center p-2 sm:p-4 font-sans">
+        <header class="w-full max-w-7xl text-center my-4 relative">
+            <button id="lang-switcher" class="absolute top-0 left-4 bg-blue-600/50 text-white px-4 py-2 rounded-lg hover:bg-blue-500/80 transition-colors text-sm font-bold"></button>
+            <h1 class="text-5xl font-black text-white tracking-widest uppercase mobile-text-center"
+                style="text-shadow: 0 0 10px #3b82f6, 0 0 20px #3b82f6" data-translate-key="hsg-dj-title">
+                HSG DJ
+            </h1>
+        </header>
+
+        <main class="w-full max-w-7xl flex flex-col md:flex-row items-stretch justify-center gap-2 bg-black/30 backdrop-blur-md p-2 rounded-2xl shadow-2xl shadow-blue-500/20 border border-blue-800/50 mobile-stack">
+            <audio id="audio-a" crossOrigin="anonymous"></audio>
+            <audio id="audio-b" crossOrigin="anonymous"></audio>
+
+            <!-- Deck A -->
+            <div class="flex flex-col gap-4 p-4 bg-gray-900/50 backdrop-blur-sm border border-blue-500/30 rounded-xl shadow-lg w-full mobile-full">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-blue-400" style="text-shadow: 0 0 5px #3b82f6" data-translate-key="deck-a">DECK A</h2>
+                    <div class="flex gap-2">
+                        <button id="sync-a" class="p-2 bg-blue-600/50 rounded-full text-white hover:bg-blue-500/80 transition-all duration-200" title="مزامنة الإيقاع">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </button>
+                        <button id="cue-a" class="p-2 bg-blue-600/50 rounded-full text-white hover:bg-blue-500/80 transition-all duration-200" title="نقطة البداية">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="h-16 flex items-center justify-center p-2 bg-black/50 rounded-lg text-center overflow-hidden">
+                    <p id="track-name-a" class="text-sm font-mono truncate text-gray-300" data-translate-key="no-track-loaded">لم يتم تحميل أي مقطع</p>
+                </div>
+                <canvas id="visualizer-a" width="300" height="100" class="w-full h-24 rounded-lg bg-gray-800/50"></canvas>
+                <div class="flex items-center gap-4">
+                    <button id="play-pause-a" disabled class="p-4 bg-gray-800 rounded-full text-blue-400 disabled:text-gray-600 disabled:cursor-not-allowed hover:bg-gray-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 glow"></button>
+                    <div class="flex-grow flex flex-col">
+                        <label for="volume-a" class="text-xs font-semibold text-gray-400 mb-1" data-translate-key="volume">مستوى الصوت</label>
+                        <input id="volume-a" type="range" min="0" max="1" step="0.01" value="1" disabled class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500 disabled:accent-gray-600"/>
+                    </div>
+                </div>
+                <div class="flex justify-between gap-2 mt-2">
+                    <button id="rewind-a" class="p-2 bg-gray-800 rounded-md text-blue-400 hover:bg-gray-700 transition-all duration-200" title="إرجاع">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"></path>
+                        </svg>
+                    </button>
+                    <button id="forward-a" class="p-2 bg-gray-800 rounded-md text-blue-400 hover:bg-gray-700 transition-all duration-200" title="تقديم">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mixer -->
+            <div class="flex flex-col items-center justify-center gap-4 p-4 bg-gray-900/50 backdrop-blur-sm border-y-4 border-blue-500 w-full md:w-64 mobile-full">
+                <h2 class="text-xl font-bold tracking-widest text-white" data-translate-key="mixer">المكسر</h2>
+                <div class="w-full px-2">
+                    <div class="flex justify-between text-xs font-bold text-gray-400"><span>A</span><span>B</span></div>
+                    <input id="crossfader" type="range" min="-1" max="1" step="0.01" value="0" class="w-full h-3 bg-gray-700 rounded-full appearance-none cursor-pointer accent-blue-500" style="background: linear-gradient(to right, #374151, #3b82f6, #374151)"/>
+                    <label class="text-xs text-center block mt-2 text-gray-500" data-translate-key="crossfader">مُلاشي التداخل</label>
+                </div>
+                <div class="flex flex-col gap-4 w-full mt-4">
+                    <button id="master-play" class="p-3 bg-blue-600 rounded-lg text-white font-bold hover:bg-blue-500 transition-all duration-200 pulse-active">
+                        تشغيل الكل
+                    </button>
+                    <button id="master-stop" class="p-3 bg-red-600 rounded-lg text-white font-bold hover:bg-red-500 transition-all duration-200">
+                        إيقاف الكل
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Deck B -->
+            <div class="flex flex-col gap-4 p-4 bg-gray-900/50 backdrop-blur-sm border border-blue-500/30 rounded-xl shadow-lg w-full mobile-full">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-blue-400" style="text-shadow: 0 0 5px #3b82f6" data-translate-key="deck-b">DECK B</h2>
+                    <div class="flex gap-2">
+                        <button id="sync-b" class="p-2 bg-blue-600/50 rounded-full text-white hover:bg-blue-500/80 transition-all duration-200" title="مزامنة الإيقاع">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </button>
+                        <button id="cue-b" class="p-2 bg-blue-600/50 rounded-full text-white hover:bg-blue-500/80 transition-all duration-200" title="نقطة البداية">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="h-16 flex items-center justify-center p-2 bg-black/50 rounded-lg text-center overflow-hidden">
+                    <p id="track-name-b" class="text-sm font-mono truncate text-gray-300" data-translate-key="no-track-loaded">لم يتم تحميل أي مقطع</p>
+                </div>
+                <canvas id="visualizer-b" width="300" height="100" class="w-full h-24 rounded-lg bg-gray-800/50"></canvas>
+                <div class="flex items-center gap-4">
+                    <button id="play-pause-b" disabled class="p-4 bg-gray-800 rounded-full text-blue-400 disabled:text-gray-600 disabled:cursor-not-allowed hover:bg-gray-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 glow"></button>
+                    <div class="flex-grow flex flex-col">
+                        <label for="volume-b" class="text-xs font-semibold text-gray-400 mb-1" data-translate-key="volume">مستوى الصوت</label>
+                        <input id="volume-b" type="range" min="0" max="1" step="0.01" value="1" disabled class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500 disabled:accent-gray-600"/>
+                    </div>
+                </div>
+                <div class="flex justify-between gap-2 mt-2">
+                    <button id="rewind-b" class="p-2 bg-gray-800 rounded-md text-blue-400 hover:bg-gray-700 transition-all duration-200" title="إرجاع">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"></path>
+                        </svg>
+                    </button>
+                    <button id="forward-b" class="p-2 bg-gray-800 rounded-md text-blue-400 hover:bg-gray-700 transition-all duration-200" title="تقديم">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Track Library -->
+        <div class="w-full max-w-7xl mt-4 p-4 bg-gray-900/50 backdrop-blur-sm border border-blue-500/30 rounded-xl">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-lg font-bold text-blue-400" data-translate-key="track-library">مكتبة المقاطع الصوتية</h3>
+                <input type="file" id="file-input" class="hidden" accept="audio/*" multiple/>
+                <button id="upload-button" class="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-colors duration-200">
+                    <span data-translate-key="upload-tracks">رفع مقاطع</span>
+                </button>
+            </div>
+            <div id="track-list-container" class="max-h-60 overflow-y-auto bg-black/50 rounded-lg p-2">
+                <p id="library-empty-message" class="text-center text-gray-500 py-4" data-translate-key="library-empty">مكتبتك فارغة. قم برفع بعض المقاطع لتبدأ!</p>
+                <ul id="track-list" class="divide-y divide-gray-700/50"></ul>
+            </div>
+        </div>
+        
+        <!-- Footer with Copyright -->
+        <footer class="w-full max-w-7xl mt-4 p-4 bg-gray-900/50 backdrop-blur-sm border border-blue-500/30 rounded-xl text-center">
+            <p class="text-sm text-gray-400" data-translate-key="copyright-notice">© 2024 HSG DJ. كل الحقوق محفوظة. تم عمله من قبل HSG.</p>
+        </footer>
+    </div>
+    <script type="module">
+        // --- CONFIG & STATE ---
+        const translations = {
+            ar: {
+                "hsg-dj-title": "HSG DJ",
+                "deck-a": "الجهاز أ",
+                "deck-b": "الجهاز ب",
+                "no-track-loaded": "لم يتم تحميل أي مقطع",
+                "volume": "مستوى الصوت",
+                "mixer": "المكسر",
+                "crossfader": "مُلاشي التداخل",
+                "track-library": "مكتبة المقاطع الصوتية",
+                "upload-tracks": "رفع مقاطع",
+                "library-empty": "مكتبتك فارغة. قم برفع بعض المقاطع لتبدأ!",
+                "load-a": "تحميل لـ A",
+                "load-b": "تحميل لـ B",
+                "lang-switcher": "English",
+                "copyright-notice": "© 2024 HSG DJ. كل الحقوق محفوظة. تم عمله من قبل HSG."
+            },
+            en: {
+                "hsg-dj-title": "HSG DJ",
+                "deck-a": "DECK A",
+                "deck-b": "DECK B",
+                "no-track-loaded": "No track loaded",
+                "volume": "VOLUME",
+                "mixer": "MIXER",
+                "crossfader": "CROSSFADER",
+                "track-library": "TRACK LIBRARY",
+                "upload-tracks": "Upload Tracks",
+                "library-empty": "Your library is empty. Upload some tracks to get started!",
+                "load-a": "Load A",
+                "load-b": "Load B",
+                "lang-switcher": "العربية",
+                "copyright-notice": "© 2024 HSG DJ. All Rights Reserved. Made by HSG."
+            }
+        };
+
+        const state = {
+            language: 'ar',
+            library: [], // Array of { id, file, name, audioUrl }
+            deckA: { track: null, isPlaying: false, volume: 1, analyser: null, gainNode: null, sourceNode: null, cuePoint: 0 },
+            deckB: { track: null, isPlaying: false, volume: 1, analyser: null, gainNode: null, sourceNode: null, cuePoint: 0 },
+            crossfader: 0,
+            audioContext: null,
+        };
+
+        const icons = {
+            play: `<svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>`,
+            pause: `<svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>`,
+            upload: `<svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>`
+        };
+
+        // --- DOM ELEMENTS ---
+        const dom = {
+            html: document.documentElement,
+            langSwitcher: document.getElementById('lang-switcher'),
+            audioA: document.getElementById('audio-a'),
+            audioB: document.getElementById('audio-b'),
+            trackNameA: document.getElementById('track-name-a'),
+            trackNameB: document.getElementById('track-name-b'),
+            visualizerA: document.getElementById('visualizer-a'),
+            visualizerB: document.getElementById('visualizer-b'),
+            playPauseA: document.getElementById('play-pause-a'),
+            playPauseB: document.getElementById('play-pause-b'),
+            volumeA: document.getElementById('volume-a'),
+            volumeB: document.getElementById('volume-b'),
+            crossfader: document.getElementById('crossfader'),
+            fileInput: document.getElementById('file-input'),
+            uploadButton: document.getElementById('upload-button'),
+            libraryEmptyMsg: document.getElementById('library-empty-message'),
+            trackList: document.getElementById('track-list'),
+            syncA: document.getElementById('sync-a'),
+            syncB: document.getElementById('sync-b'),
+            cueA: document.getElementById('cue-a'),
+            cueB: document.getElementById('cue-b'),
+            rewindA: document.getElementById('rewind-a'),
+            rewindB: document.getElementById('rewind-b'),
+            forwardA: document.getElementById('forward-a'),
+            forwardB: document.getElementById('forward-b'),
+            masterPlay: document.getElementById('master-play'),
+            masterStop: document.getElementById('master-stop'),
+        };
+
+        // --- UI & STATE FUNCTIONS ---
+        function setLanguage(lang) {
+            state.language = lang;
+            dom.html.lang = lang;
+            dom.html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-translate-key]').forEach(el => {
+                const key = el.dataset.translateKey;
+                if (key && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+            dom.langSwitcher.textContent = translations[lang]['lang-switcher'];
+            dom.uploadButton.querySelector('span').textContent = translations[lang]['upload-tracks'];
+        }
+
+        function renderLibrary() {
+            dom.trackList.innerHTML = '';
+            if (state.library.length === 0) {
+                dom.libraryEmptyMsg.style.display = 'block';
+                return;
+            }
+            dom.libraryEmptyMsg.style.display = 'none';
+
+            state.library.forEach(track => {
+                const isLoadedOnA = state.deckA.track?.id === track.id;
+                const isLoadedOnB = state.deckB.track?.id === track.id;
+                
+                const li = document.createElement('li');
+                li.className = "flex items-center justify-between p-2 hover:bg-gray-800/50 rounded-md transition-colors";
+                li.innerHTML = `
+                    <p class="truncate text-sm text-gray-300 flex-1 pr-4" title="${track.name}">
+                      ${isLoadedOnA ? '<span class="font-bold text-blue-400">[A]</span>' : ''}
+                      ${isLoadedOnB ? '<span class="font-bold text-blue-400">[B]</span>' : ''}
+                      ${track.name}
+                    </p>
+                    <div class="flex gap-2">
+                      <button data-track-id="${track.id}" data-deck="A" class="load-btn px-3 py-1 text-xs font-semibold bg-gray-700 rounded-md hover:bg-blue-600 disabled:bg-blue-800 disabled:text-blue-400/70 disabled:cursor-not-allowed transition" ${isLoadedOnA ? 'disabled' : ''}>${translations[state.language]['load-a']}</button>
+                      <button data-track-id="${track.id}" data-deck="B" class="load-btn px-3 py-1 text-xs font-semibold bg-gray-700 rounded-md hover:bg-blue-600 disabled:bg-blue-800 disabled:text-blue-400/70 disabled:cursor-not-allowed transition" ${isLoadedOnB ? 'disabled' : ''}>${translations[state.language]['load-b']}</button>
+                    </div>
+                `;
+                dom.trackList.appendChild(li);
+            });
+        }
+
+        function updateDeckUI(deckId) {
+            const deck = deckId === 'A' ? state.deckA : state.deckB;
+            const trackNameEl = deckId === 'A' ? dom.trackNameA : dom.trackNameB;
+            const playPauseBtn = deckId === 'A' ? dom.playPauseA : dom.playPauseB;
+            const volumeSlider = deckId === 'A' ? dom.volumeA : dom.volumeB;
+            
+            if (deck.track) {
+                trackNameEl.textContent = deck.track.name;
+                trackNameEl.removeAttribute('data-translate-key');
+                playPauseBtn.disabled = false;
+                volumeSlider.disabled = false;
+            } else {
+                trackNameEl.setAttribute('data-translate-key', 'no-track-loaded');
+                trackNameEl.textContent = translations[state.language]['no-track-loaded'];
+                playPauseBtn.disabled = true;
+                volumeSlider.disabled = true;
+            }
+            playPauseBtn.innerHTML = deck.isPlaying ? icons.pause : icons.play;
+            
+            // Update glow effect for active deck
+            if (deck.isPlaying) {
+                playPauseBtn.classList.add('pulse-active');
+            } else {
+                playPauseBtn.classList.remove('pulse-active');
+            }
+        }
+
+        function updateCrossfader() {
+            if (state.deckA.gainNode) {
+                state.deckA.gainNode.gain.value = state.deckA.volume * Math.max(0, 1 - (state.crossfader + 1) / 2);
+            }
+            if (state.deckB.gainNode) {
+                state.deckB.gainNode.gain.value = state.deckB.volume * Math.max(0, (state.crossfader + 1) / 2);
+            }
+        }
+
+        // --- AUDIO & VISUALIZER ---
+        function initAudioContext() {
+            if (!state.audioContext) {
+                state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function createAudioGraph(audioEl, deckId) {
+            const deck = deckId === 'A' ? state.deckA : state.deckB;
+            if (deck.sourceNode) {
+                deck.sourceNode.disconnect();
+            }
+            const sourceNode = state.audioContext.createMediaElementSource(audioEl);
+            const gainNode = state.audioContext.createGain();
+            const analyserNode = state.audioContext.createAnalyser();
+            
+            sourceNode.connect(gainNode).connect(analyserNode).connect(state.audioContext.destination);
+            
+            deck.sourceNode = sourceNode;
+            deck.gainNode = gainNode;
+            deck.analyser = analyserNode;
+        }
+
+        function drawVisualizer(deckId) {
+            const deck = deckId === 'A' ? state.deckA : state.deckB;
+            const canvas = deckId === 'A' ? dom.visualizerA : dom.visualizerB;
+            
+            if (!deck.analyser || !canvas) {
+                requestAnimationFrame(() => drawVisualizer(deckId));
+                return;
+            };
+            
+            const canvasCtx = canvas.getContext('2d');
+            if (!canvasCtx) return;
+            deck.analyser.fftSize = 256;
+            const bufferLength = deck.analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            deck.analyser.getByteFrequencyData(dataArray);
+            
+            canvasCtx.fillStyle = '#111827';
+            canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            const barWidth = (canvas.width / bufferLength) * 2.5;
+            let x = 0;
+            
+            for (let i = 0; i < bufferLength; i++) {
+                const barHeight = dataArray[i] / 2;
+                const gradient = canvasCtx.createLinearGradient(0, canvas.height, 0, canvas.height - barHeight);
+                gradient.addColorStop(0, '#3b82f6');
+                gradient.addColorStop(1, '#60a5fa');
+                canvasCtx.fillStyle = gradient;
+                canvasCtx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                x += barWidth + 1;
+            }
+
+            requestAnimationFrame(() => drawVisualizer(deckId));
+        }
+
+        // --- EVENT HANDLERS ---
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            if (!files) return;
+            const newTracks = Array.from(files).map((file) => ({
+                id: crypto.randomUUID(),
+                file: file,
+                name: file.name,
+                audioUrl: URL.createObjectURL(file),
+            }));
+            state.library = [...state.library, ...newTracks];
+            renderLibrary();
+        }
+
+        function handleLoadTrack(trackId, deckId) {
+            initAudioContext();
+            const track = state.library.find(t => t.id === trackId);
+            if (!track) return;
+            
+            const deck = deckId === 'A' ? state.deckA : state.deckB;
+            const audioEl = deckId === 'A' ? dom.audioA : dom.audioB;
+
+            if (deck.isPlaying) handlePlayPause(deckId);
+            
+            deck.track = track;
+            audioEl.src = track.audioUrl;
+            
+            if (!deck.sourceNode || deck.sourceNode.mediaElement !== audioEl) {
+                createAudioGraph(audioEl, deckId);
+            }
+            
+            updateDeckUI(deckId);
+            updateCrossfader();
+            renderLibrary();
+        }
+
+        function handlePlayPause(deckId) {
+            if (state.audioContext?.state === 'suspended') state.audioContext.resume();
+            
+            const deck = deckId === 'A' ? state.deckA : state.deckB;
+            const audioEl = deckId === 'A' ? dom.audioA : dom.audioB;
+            
+            deck.isPlaying = !deck.isPlaying;
+            if (deck.isPlaying) audioEl.play();
+            else audioEl.pause();
+            
+            updateDeckUI(deckId);
+        }
+
+        function handleCue(deckId) {
+            const deck = deckId === 'A' ? state.deckA : state.deckB;
+            const audioEl = deckId === 'A' ? dom.audioA : dom.audioB;
+            
+            if (deck.isPlaying) {
+                // Set cue point at current position
+                deck.cuePoint = audioEl.currentTime;
+            } else {
+                // Jump to cue point
+                audioEl.currentTime = deck.cuePoint;
+            }
+        }
+
+        function handleRewind(deckId) {
+            const audioEl = deckId === 'A' ? dom.audioA : dom.audioB;
+            audioEl.currentTime = Math.max(0, audioEl.currentTime - 10);
+        }
+
+        function handleForward(deckId) {
+            const audioEl = deckId === 'A' ? dom.audioA : dom.audioB;
+            audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 10);
+        }
+
+        function handleMasterPlay() {
+            if (state.deckA.track && !state.deckA.isPlaying) handlePlayPause('A');
+            if (state.deckB.track && !state.deckB.isPlaying) handlePlayPause('B');
+        }
+
+        function handleMasterStop() {
+            if (state.deckA.isPlaying) handlePlayPause('A');
+            if (state.deckB.isPlaying) handlePlayPause('B');
+        }
+
+        // --- INITIALIZATION ---
+        function init() {
+            setLanguage('ar');
+            updateDeckUI('A');
+            updateDeckUI('B');
+            dom.playPauseA.innerHTML = icons.play;
+            dom.playPauseB.innerHTML = icons.play;
+            dom.uploadButton.insertAdjacentHTML('afterbegin', `${icons.upload} `);
+
+            dom.langSwitcher.addEventListener('click', () => {
+                setLanguage(state.language === 'ar' ? 'en' : 'ar');
+                renderLibrary();
+            });
+            
+            dom.uploadButton.addEventListener('click', () => dom.fileInput.click());
+            dom.fileInput.addEventListener('change', handleFileUpload);
+            
+            dom.trackList.addEventListener('click', (e) => {
+                const target = e.target;
+                if (target.classList.contains('load-btn')) {
+                    const { trackId, deck } = target.dataset;
+                    if (trackId && deck) {
+                        handleLoadTrack(trackId, deck);
+                    }
+                }
+            });
+
+            dom.playPauseA.addEventListener('click', () => handlePlayPause('A'));
+            dom.playPauseB.addEventListener('click', () => handlePlayPause('B'));
+
+            dom.volumeA.addEventListener('input', (e) => {
+                state.deckA.volume = parseFloat(e.target.value);
+                updateCrossfader();
+            });
+            dom.volumeB.addEventListener('input', (e) => {
+                state.deckB.volume = parseFloat(e.target.value);
+                updateCrossfader();
+            });
+
+            dom.crossfader.addEventListener('input', (e) => {
+                state.crossfader = parseFloat(e.target.value);
+                updateCrossfader();
+            });
+
+            // DJ Controls
+            dom.cueA.addEventListener('click', () => handleCue('A'));
+            dom.cueB.addEventListener('click', () => handleCue('B'));
+            dom.rewindA.addEventListener('click', () => handleRewind('A'));
+            dom.rewindB.addEventListener('click', () => handleRewind('B'));
+            dom.forwardA.addEventListener('click', () => handleForward('A'));
+            dom.forwardB.addEventListener('click', () => handleForward('B'));
+            dom.masterPlay.addEventListener('click', handleMasterPlay);
+            dom.masterStop.addEventListener('click', handleMasterStop);
+
+            requestAnimationFrame(() => drawVisualizer('A'));
+            requestAnimationFrame(() => drawVisualizer('B'));
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
